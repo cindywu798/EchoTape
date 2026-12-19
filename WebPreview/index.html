@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>EchoTape · 回声磁带 — Interactive Analog Voice Mood Journal</title>
+<style>
+  :root {
+    --espresso: #181615;
+    --espresso-deep: #110f0e;
+    --studio-card: #23201e;
+    --studio-elevated: #2d2825;
+    --walnut-border: #3a332e;
+    --parchment: #fbf7f0;
+    --parchment-warm: #f2e8d8;
+    --parchment-ink: #211c18;
+    --parchment-subtle: #6d635b;
+    --cream-ink: #f7f1e7;
+    --stone-muted: #a89e93;
+    --stone-dim: #7b7167;
+    --amber: #e07a2f;
+    --sage: #4d9078;
+    --coral: #d95d5d;
+    --lavender: #7e6bc4;
+    --rose: #c87a88;
+    --slate: #5a7b9e;
+    --gold: #e5b25d;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #2a211b 0%, #141210 55%, #0d0b0a 100%);
+    color: var(--cream-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 18px 12px;
+  }
+
+  .phone-shell {
+    width: 100%;
+    max-width: 430px;
+    min-height: 820px;
+    max-height: 92vh;
+    background: linear-gradient(155deg, #1c1816 0%, #151312 52%, #1d1714 100%);
+    border-radius: 38px;
+    border: 1.5px solid #3c332d;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 6px rgba(255, 255, 255, 0.03);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 0; }
+    .phone-shell {
+      max-width: 100%;
+      min-height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      border: none;
+    }
+  }
+
+  /* Header */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px 10px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #e07a2f, #c45928);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(224, 122, 47, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: Georgia, "Songti SC", serif;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-sub {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--stone-muted);
+    margin-top: 2px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+    box-shadow: 0 0 6px var(--sage);
+  }
+
+  .lang-pill {
+    display: flex;
+    background: var(--studio-card);
+    border: 1px solid var(--walnut-border);
+    border-radius: 999px;
+    padding: 3px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .lang-opt {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--stone-muted);
+    transition: all 0.18s ease;
+  }
+
+  .lang-opt.active {
+    background: var(--parchment);
+    color: var(--parchment-ink);
+  }
+
+  /* Content scroll */
+  .tab-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 16px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: #3a332e transparent;
+  }
+
+  .tab-body::-webkit-scrollbar { width: 5px; }
+  .tab-body::-webkit-scrollbar-thumb { background: #3a332e; border-radius: 99px; }
+
+  .card {
+    background: var(--studio-card);
+    border: 1px solid rgba(58, 51, 46, 0.85);
+    border-radius: 20px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .mono-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--stone-muted);
+    text-transform: uppercase;
+  }
+
+  .serif {
+    font-family: Georgia, "Songti SC", "Noto Serif SC", serif;
+  }
+
+  /* Prompt Card */
+  .prompt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .prompt-cat {
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pill-btn {
+    background: var(--studio-elevated);
+    border: 1px solid var(--walnut-border);
+    color: var(--stone-muted);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .pill-btn:hover { color: var(--cream-ink); border-color: var(--amber); }
+
+  .prompt-text {
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--cream-ink);
+  }
+
+  /* Analog Cassette Deck */
+  .cassette-shell {
+    background: linear-gradient(180deg, #332b26 0%, #221d1a 100%);
+    border: 1.5px solid var(--walnut-border);
+    border-radius: 22px;
+    padding: 13px;
+    margin-bottom: 14px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.25s ease;
+  }
+
+  .cassette-shell.recording {
+    border-color: rgba(224, 122, 47, 0.9);
+    box-shadow: 0 12px 32px rgba(224, 122, 47, 0.22);
+  }
+
+  .shell-screws {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .screw {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #171412;
+    position: relative;
+  }
+  .screw::after {
+    content: "";
+    position: absolute;
+    left: 2px; top: 4px;
+    width: 5px; height: 1px;
+    background: #534840;
+    transform: rotate(35deg);
+  }
+
+  .rec-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--stone-muted);
+  }
+
+  .rec-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .cassette-shell.recording .rec-led {
+    background: var(--coral);
+    box-shadow: 0 0 8px var(--coral);
+    animation: pulseLed 1s infinite;
+  }
+  @keyframes pulseLed { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .parchment-label {
+    background: var(--parchment);
+    color: var(--parchment-ink);
+    border-radius: 14px;
+    border: 1px solid #d9cbb8;
+    padding: 12px;
+  }
+
+  .label-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .mood-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.6px;
+  }
+
+  .tape-window {
+    background: #110f0e;
+    border: 1.5px solid #3f352e;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .reel-svg {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+  }
+
+  #waveCanvas {
+    flex: 1;
+    height: 52px;
+    width: 100%;
+    display: block;
+    border-radius: 8px;
+  }
+
+  .timer-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .timer-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--parchment-ink);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 5px;
+    background: rgba(33, 28, 24, 0.14);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--amber);
+    transition: width 0.1s linear;
+  }
+
+  .capstan-bar {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .capstan-bridge {
+    background: #2b2521;
+    border-radius: 8px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--stone-dim);
+  }
+
+  .cap-hole { width: 8px; height: 8px; border-radius: 50%; background: #110f0e; }
+
+  /* Transport Row */
+  .transport-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .side-ctrl {
+    width: 72px;
+    height: 58px;
+    background: var(--studio-card);
+    border: 1px solid var(--walnut-border);
+    border-radius: 16px;
+    color: var(--cream-ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .side-ctrl:hover { border-color: var(--amber); }
+
+  .rec-cta {
+    flex: 1;
+    height: 58px;
+    background: var(--amber);
+    border: none;
+    border-radius: 18px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(224, 122, 47, 0.4);
+    transition: transform 0.12s, background 0.2s;
+  }
+  .rec-cta:active { transform: scale(0.98); }
+  .rec-cta.recording {
+    background: var(--coral);
+    box-shadow: 0 8px 22px rgba(217, 93, 93, 0.45);
+  }
+
+  .rec-icon-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  .rec-cta-text { text-align: left; }
+  .rec-cta-title { font-size: 14.5px; font-weight: 700; display: block; }
+  .rec-cta-sub { font-size: 10px; opacity: 0.88; display: block; }
+
+  /* Inputs */
+  .dark-input, .dark-textarea {
+    width: 100%;
+    background: var(--espresso-deep);
+    border: 1px solid var(--walnut-border);
+    border-radius: 12px;
+    color: var(--cream-ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.18s;
+  }
+  .dark-input:focus, .dark-textarea:focus { border-color: var(--amber); }
+  .dark-textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+
+  .chip-scroll {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .chip-scroll::-webkit-scrollbar { display: none; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--studio-elevated);
+    border: 1px solid var(--walnut-border);
+    color: rgba(247, 241, 231, 0.85);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .chip.active { color: #fff; }
+
+  .reflection-box {
+    background: rgba(17, 15, 14, 0.85);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: rgba(247, 241, 231, 0.9);
+    border-left: 3px solid var(--amber);
+  }
+
+  .primary-parchment-btn {
+    width: 100%;
+    background: var(--parchment);
+    color: var(--parchment-ink);
+    border: none;
+    border-radius: 15px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity 0.15s, transform 0.12s;
+  }
+  .primary-parchment-btn:active { transform: scale(0.99); }
+  .primary-parchment-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .sample-drawer {
+    background: var(--espresso-deep);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(77, 144, 120, 0.96);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Archive Vintage Cassette Cards */
+  .vintage-card {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid #3f362f;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    background: var(--parchment);
+    color: var(--parchment-ink);
+  }
+
+  .vintage-spine {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    color: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .vintage-body { padding: 13px 14px; }
+
+  .vintage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .vintage-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--parchment-ink);
+  }
+
+  .fav-btn {
+    background: none;
+    border: none;
+    font-size: 17px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  .vintage-transcript {
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(33, 28, 24, 0.82);
+    margin-bottom: 10px;
+  }
+
+  .mini-player {
+    background: var(--parchment-warm);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+
+  .play-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--espresso);
+    color: var(--parchment);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .mini-bars {
+    flex: 1;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .mini-bar {
+    flex: 1;
+    border-radius: 2px;
+    background: rgba(33, 28, 24, 0.25);
+    transition: background 0.15s;
+  }
+
+  .vintage-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(33, 28, 24, 0.08);
+    color: var(--parchment-ink);
+  }
+
+  /* Spectrum Calendar */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  .stat-tile {
+    background: var(--studio-card);
+    border: 1px solid var(--walnut-border);
+    border-radius: 16px;
+    padding: 11px;
+  }
+
+  .stat-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 20px;
+    font-weight: 800;
+    margin: 4px 0 2px;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .cal-head {
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--stone-dim);
+  }
+
+  .cal-day {
+    height: 36px;
+    border-radius: 10px;
+    background: var(--espresso-deep);
+    color: rgba(247, 241, 231, 0.78);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: transform 0.1s;
+  }
+  .cal-day.has-mood { color: #fff; font-weight: 800; }
+  .cal-day.today { border-color: var(--amber); }
+  .cal-day.selected { border-color: var(--parchment); transform: scale(1.04); }
+
+  .dist-stacked {
+    display: flex;
+    gap: 2px;
+    height: 13px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 10px 0 12px;
+    background: var(--espresso-deep);
+  }
+
+  .dist-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+    font-size: 12px;
+  }
+
+  .dist-bar-bg {
+    flex: 1;
+    height: 7px;
+    background: var(--espresso-deep);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .cloud-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+  }
+
+  .cloud-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--studio-elevated);
+    border: 1px solid var(--walnut-border);
+    color: var(--cream-ink);
+  }
+  .cloud-pill.top {
+    background: var(--parchment);
+    color: var(--parchment-ink);
+    border-color: var(--amber);
+  }
+
+  .insight-item {
+    display: flex;
+    gap: 10px;
+    background: var(--espresso-deep);
+    border-radius: 14px;
+    padding: 11px;
+    margin-top: 9px;
+  }
+
+  .insight-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Film Cards Studio */
+  .frame-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .frame-btn {
+    background: var(--studio-card);
+    border: 1px solid var(--walnut-border);
+    color: var(--stone-muted);
+    border-radius: 13px;
+    padding: 9px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .frame-btn.active {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #fff;
+  }
+
+  /* Film Card Previews */
+  .film-preview-wrap { margin-bottom: 14px; }
+
+  .film-kodak {
+    background: #151210;
+    border: 1.5px solid rgba(224, 122, 47, 0.6);
+    border-radius: 18px;
+    padding: 10px 8px;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  .film-rebate {
+    display: flex;
+    justify-content: space-between;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--gold);
+    padding: 2px 10px 7px;
+  }
+
+  .film-middle {
+    display: flex;
+    gap: 7px;
+    align-items: stretch;
+  }
+
+  .sprockets {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px 0;
+  }
+  .sprocket {
+    width: 8px;
+    height: 13px;
+    border-radius: 2.5px;
+    background: #2b2521;
+    border: 0.5px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .kodak-inner {
+    flex: 1;
+    background: linear-gradient(145deg, #fbf7f0 0%, #f1e3ce 100%);
+    color: var(--parchment-ink);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .film-midnight {
+    background: linear-gradient(145deg, #25201d 0%, #141110 100%);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  .film-minimal {
+    background: var(--parchment);
+    color: var(--parchment-ink);
+    border: 1.5px solid #dfd2bf;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Vault & Settings */
+  .vault-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .vault-pill {
+    background: var(--espresso-deep);
+    border-radius: 12px;
+    padding: 9px;
+  }
+
+  .pref-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(58, 51, 46, 0.65);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .pref-row:last-child { border-bottom: none; }
+
+  .switch {
+    width: 44px;
+    height: 25px;
+    background: #3a332e;
+    border-radius: 99px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .switch.on { background: var(--amber); }
+  .switch::after {
+    content: "";
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: transform 0.2s;
+  }
+  .switch.on::after { transform: translateX(19px); }
+
+  /* Bottom Dock */
+  .bottom-dock {
+    display: flex;
+    background: var(--espresso-deep);
+    border-top: 1px solid var(--walnut-border);
+    padding: 8px 8px 12px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .dock-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-radius: 14px;
+    padding: 7px 2px;
+    color: var(--stone-dim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: 0.16s;
+  }
+  .dock-btn.active {
+    background: rgba(224, 122, 47, 0.16);
+    color: var(--amber);
+  }
+  .dock-btn span { font-size: 10.5px; font-weight: 700; }
+  .dock-btn.active span { color: var(--cream-ink); }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <!-- Top Studio Bar -->
+  <header class="top-header">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="3"/>
+          <circle cx="8" cy="12" r="2.2"/>
+          <circle cx="16" cy="12" r="2.2"/>
+          <line x1="8" y1="14.2" x2="16" y2="14.2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title" id="brandTitle">EchoTape</div>
+        <div class="brand-sub"><span class="live-dot"></span><span id="brandSub">100% On-Device Studio</span></div>
+      </div>
+    </div>
+
+    <div class="lang-pill" id="langToggle" role="button" tabindex="0" title="Switch EN / 中文">
+      <div class="lang-opt active" id="langEN">EN</div>
+      <div class="lang-opt" id="langZH">中</div>
+    </div>
+  </header>
+
+  <!-- Main Tab Viewport -->
+  <main class="tab-body" id="tabBody"></main>
+
+  <!-- Bottom Analog Studio Dock -->
+  <nav class="bottom-dock" id="bottomDock"></nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(() => {
+  // ===== Data & Localization =====
+  const MOODS = {
+    radiant:    { id: 'radiant',    en: 'Radiant',    zh: '晴朗', color: '#E07A2F', icon: '☀️', subEn: 'Warm gratitude & sunlight',   subZh: '明亮、轻盈与感恩', score: 0.78 },
+    calm:       { id: 'calm',       en: 'Calm',       zh: '平静', color: '#4D9078', icon: '🌿', subEn: 'Grounded & unhurried',        subZh: '松弛、安稳与留白', score: 0.35 },
+    reflective: { id: 'reflective', en: 'Reflective', zh: '沉思', color: '#7E6BC4', icon: '🌙', subEn: 'Quiet inner clarity',         subZh: '安静内观与深呼吸', score: 0.08 },
+    energized:  { id: 'energized',  en: 'Energized',  zh: '燃动', color: '#D95D5D', icon: '🔥', subEn: 'Creative spark & momentum',   subZh: '灵感迸发与行动力', score: 0.65 },
+    tender:     { id: 'tender',     en: 'Tender',     zh: '柔软', color: '#C87A88', icon: '💗', subEn: 'Soft feelings & care',        subZh: '细腻、温柔与共情', score: 0.22 },
+    stormy:     { id: 'stormy',     en: 'Stormy',     zh: '阴雨', color: '#5A7B9E', icon: '🌧️', subEn: 'Heavy clouds passing through',subZh: '释怀情绪、允许阴天', score: -0.58 }
+  };
+
+  const MOOD_LIST = Object.values(MOODS);
+
+  const PROMPTS = [
+    { catEn: 'EVENING ECHO', catZh: '日落回响', en: 'What small moment quietly made today worth remembering?', zh: '今天有哪一个微小的瞬间，悄悄让这一天值得被记住？' },
+    { catEn: 'UNLOAD',       catZh: '轻装卸压', en: 'If you could set one heavy thought onto this tape and leave it here, what would it be?', zh: '如果可以把一个沉重的念头录进这盘磁带并暂时放下，它会是什么？' },
+    { catEn: 'ENERGY CHECK', catZh: '能量觉察', en: 'What gave you energy today—and what quietly drained it?', zh: '今天什么事为你充了电，又是什么在悄悄消耗你？' },
+    { catEn: 'TIME CAPSULE', catZh: '时间胶囊', en: 'Speak for 30 seconds to the version of yourself from one year ago.', zh: '用 30 秒，对一年前的自己说一段轻声的悄悄话。' },
+    { catEn: 'CREATIVE FLOW',catZh: '灵感微光', en: 'What half-formed idea or curiosity keeps tapping on your shoulder this week?', zh: '这周有哪一个还没成形的灵感或好奇心，一直在轻敲你的肩膀？' }
+  ];
+
+  const SAMPLE_SCRIPTS = [
+    {
+      labelEn: 'Sunset Walk', labelZh: '落日微光',
+      en: 'Walked home through the amber sunset after finishing my sketches. The evening breeze felt crisp, my shoulders dropped, and a slow pour-over coffee reminded me that quiet progress still counts as magic.',
+      zh: '赶在日落前合上电脑去公园慢走了一圈，橘色晚霞照在树梢，微风很清爽，手冲咖啡的香气让我忽然觉得安静的前行本身就很治愈。'
+    },
+    {
+      labelEn: 'Creative Spark', labelZh: '灵感涌动',
+      en: 'Had a sudden creative breakthrough over morning matcha! Sketched three bold prototypes and felt genuine focus, spark, and momentum returning.',
+      zh: '早晨喝抹茶时忽然有了意外的灵感突破！一口气画了三版草图，久违的热忱和专注行动力又回来了。'
+    },
+    {
+      labelEn: 'Rainy Unload', labelZh: '雨天卸压',
+      en: 'Today felt heavy and overwhelming with back-to-back tasks. Setting this stress onto tape so I can breathe, let go of the noise, and rest kindly tonight.',
+      zh: '今天连续的待办让人有点疲惫和紧绷，把这些沉重的念头录进磁带放下来，今晚允许自己好好休息、不再内耗。'
+    }
+  ];
+
+  function genWave(seed, count = 32) {
+    const arr = [];
+    for (let i = 0; i < count; i++) {
+      const x = (i + 1) * 0.5 + seed * 1.17;
+      arr.push(Math.min(1, Math.max(0.16, 0.2 + Math.abs(Math.sin(x)) * 0.55 + Math.abs(Math.cos(x * 0.6)) * 0.25)));
+    }
+    return arr;
+  }
+
+  function makeSeedEntries() {
+    const now = new Date();
+    const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 42);
+    const d2 = new Date(now.getFullYear(), now.getMonth(), Math.max(1, now.getDate() - 2), 18, 15);
+    const d5 = new Date(now.getFullYear(), now.getMonth(), Math.max(1, now.getDate() - 5), 22, 10);
+    return [
+      {
+        id: 'seed-3', tapeNumber: 3, createdAt: d0.toISOString(),
+        title: 'Golden Hour Coffee & Quiet Focus',
+        transcript: 'Walked home through the amber sunset after finishing the studio sketches. The air felt crisp, my shoulders finally dropped, and a slow pour-over coffee reminded me that quiet progress still counts as magic.',
+        mood: 'radiant', tags: ['Sunset Walk', 'Creative Flow', 'Gratitude'],
+        reflection: 'You noticed warmth in the unhurried details—carry that steady glow into tomorrow.',
+        durationSeconds: 42, waveform: genWave(11), isFavorite: true, isDemoSeed: true
+      },
+      {
+        id: 'seed-2', tapeNumber: 2, createdAt: d2.toISOString(),
+        title: '雨后晚风与慢下来的呼吸',
+        transcript: '傍晚下了一场短促的阵雨，推开窗闻到泥土和栀子花的味道。把手机放到一边静坐了二十分钟，原本紧绷的待办清单忽然不再那么吵闹，心里变得很安静、很踏实。',
+        mood: 'calm', tags: ['雨后晚风', '内心平静', '慢呼吸'],
+        reflection: '在喧嚣里为自己按下暂停键，本身就是一份难得的温柔定力。',
+        durationSeconds: 36, waveform: genWave(24), isFavorite: true, isDemoSeed: true
+      },
+      {
+        id: 'seed-1', tapeNumber: 1, createdAt: d5.toISOString(),
+        title: 'Late-Night Idea Spark',
+        transcript: 'Right before midnight an idea for the new side project clicked together cleanly. Wrote down three rough wireframes on paper and felt that unmistakable spark of curiosity returning after a long week.',
+        mood: 'reflective', tags: ['Late Night', 'Curiosity', 'Side Project'],
+        reflection: 'Quiet midnight thoughts often reveal the honest direction your curiosity wants to explore.',
+        durationSeconds: 51, waveform: genWave(39), isFavorite: false, isDemoSeed: true
+      }
+    ];
+  }
+
+  // ===== State =====
+  const state = {
+    lang: 'en',
+    tab: 'record',
+    promptIdx: 0,
+    soundEnabled: true,
+    entries: loadEntries(),
+    // Record state
+    isRecording: false,
+    elapsed: 0,
+    draftTitle: '',
+    draftTranscript: '',
+    moodOverride: null,
+    showQuickSamples: false,
+    levels: new Array(40).fill(0.16),
+    reelAngle: 0,
+    // Archive state
+    search: '',
+    moodFilter: null,
+    favOnly: false,
+    playingId: null,
+    playProgress: 0,
+    // Spectrum state
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    selectedDayKey: dateKey(new Date()),
+    // Film studio state
+    filmEntryId: null,
+    filmStyle: 'kodak',
+    filmQuote: '',
+    filmShowDate: true,
+    filmShowTags: true
+  };
+
+  if (state.entries.length > 0) {
+    state.filmEntryId = state.entries[0].id;
+    state.filmQuote = state.entries[0].transcript;
+  }
+
+  function loadEntries() {
+    try {
+      const saved = localStorage.getItem('echotape_preview_entries_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return makeSeedEntries();
+  }
+
+  function persistEntries() {
+    try {
+      localStorage.setItem('echotape_preview_entries_v1', JSON.stringify(state.entries));
+    } catch (_) {}
+  }
+
+  function L(en, zh) { return state.lang === 'en' ? en : zh; }
+
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function fmtDur(secs) {
+    const s = Math.max(0, Math.round(secs));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  // ===== Subtle Web Audio Click Sound =====
+  let audioCtx = null;
+  function playDeckClick(heavy = false) {
+    if (!state.soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(heavy ? 180 : 320, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 0.04);
+      gain.gain.setValueAtTime(heavy ? 0.09 : 0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.05);
+    } catch (_) {}
+  }
+
+  // ===== Local Bilingual Mood & Keyword Analyzer =====
+  function analyzeText(text) {
+    const trimmed = (text || '').trim();
+    if (!trimmed) {
+      return {
+        mood: 'calm',
+        tags: state.lang === 'en' ? ['Quiet Tape', 'Fresh Start', 'Mindful'] : ['空白磁带', '新的一页', '静心记录'],
+        reflection: reflectionFor('calm', null),
+        suggestedTitle: state.lang === 'en' ? 'Untitled Echo Tape' : '未命名回声磁带'
+      };
+    }
+    const lower = trimmed.toLowerCase();
+    const lex = {
+      radiant: ['happy','grateful','sunshine','warm','sunset','coffee','magic','smile','joy','bright','开心','感恩','温暖','阳光','晴朗','治愈','落日','晚霞','咖啡'],
+      calm: ['calm','peace','quiet','slow','breathe','breeze','still','tea','walk','rest','平静','安静','松弛','慢','呼吸','微风','散步','踏实','静坐'],
+      reflective: ['think','wonder','reflect','midnight','curious','realize','idea','wireframe','clarity','思考','沉思','深夜','复盘','好奇','念头','灵感','明白'],
+      energized: ['excited','spark','momentum','focus','build','create','breakthrough','bold','flow','兴奋','燃','突破','热忱','专注','行动力','冲刺','能量'],
+      tender: ['love','miss','kind','soft','friend','family','heart','hug','care','温柔','想念','感动','柔软','家人','朋友','陪伴','珍惜'],
+      stormy: ['tired','anxious','stress','heavy','overwhelmed','sad','rain','burnout','worried','累','焦虑','压力','疲惫','沉重','紧绷','内耗','阴雨','迷茫']
+    };
+    let bestMood = 'reflective', bestScore = -1;
+    for (const [m, words] of Object.entries(lex)) {
+      let sc = 0;
+      for (const w of words) if (lower.includes(w)) sc += 1.5;
+      if (sc > bestScore) { bestScore = sc; bestMood = m; }
+    }
+    if (bestScore <= 0) bestMood = 'calm';
+
+    const themes = [
+      { k: ['coffee','tea','matcha','咖啡','茶','抹茶'], en: 'Coffee Ritual', zh: '慢饮时光' },
+      { k: ['walk','sunset','breeze','rain','park','散步','落日','晚霞','晚风','雨'], en: 'Outdoor Air', zh: '自然微风' },
+      { k: ['sketch','idea','project','focus','creative','灵感','草图','专注','项目'], en: 'Creative Flow', zh: '心流创作' },
+      { k: ['friend','family','hug','朋友','家人','陪伴'], en: 'Connection', zh: '温暖联结' },
+      { k: ['rest','sleep','night','midnight','休息','深夜','睡眠'], en: 'Rest & Recharge', zh: '休整蓄能' },
+      { k: ['grateful','magic','感恩','治愈','珍惜'], en: 'Gratitude', zh: '微小感恩' },
+      { k: ['stress','heavy','let go','压力','内耗','放下'], en: 'Letting Go', zh: '情绪卸压' }
+    ];
+    const tags = [];
+    for (const t of themes) {
+      if (t.k.some(w => lower.includes(w))) tags.push(state.lang === 'en' ? t.en : t.zh);
+      if (tags.length >= 3) break;
+    }
+    const fallbacks = state.lang === 'en'
+      ? [MOODS[bestMood].en, 'Daily Echo', 'On-Device']
+      : [MOODS[bestMood].zh, '今日回声', '本地留存'];
+    for (const f of fallbacks) if (tags.length < 3 && !tags.includes(f)) tags.push(f);
+
+    const hr = new Date().getHours();
+    const period = hr < 12 ? L('Morning', '清晨') : hr < 17 ? L('Afternoon', '午后') : hr < 21 ? L('Golden Hour', '傍晚') : L('Midnight', '深夜');
+    return {
+      mood: bestMood,
+      tags,
+      reflection: reflectionFor(bestMood, tags[0]),
+      suggestedTitle: `${period} · ${tags[0]}`
+    };
+  }
+
+  function reflectionFor(moodId, topTag) {
+    const map = {
+      radiant: L(
+        `Hold onto the warm light around ${topTag || 'today'}—these quiet bright moments anchor your whole week.`,
+        `把围绕「${topTag || '今天'}」的明亮暖意好好珍藏，它会成为这一周最稳妥的底气。`
+      ),
+      calm: L(
+        'Giving yourself space to breathe and slow down is a quiet strength worth honoring.',
+        '在忙碌的世界里主动按下暂停键，本身就是一份难得而温柔的定力。'
+      ),
+      reflective: L(
+        'Honest pauses like this turn noisy days into clear compass points for what matters next.',
+        '这样坦诚的片刻沉思，会把纷杂的思绪沉淀成清晰的内心指南针。'
+      ),
+      energized: L(
+        'That spark of momentum is alive in your voice—ride the wave while leaving room to rest.',
+        '你的声音里藏着清晰的热忱与行动力，尽情奔赴的同时也记得留一点喘息空间。'
+      ),
+      tender: L(
+        'Your willingness to feel deeply and speak gently is what keeps ordinary days luminous.',
+        '愿意细腻地感受、温柔地表达，让平凡的日常拥有了被铭记的温度。'
+      ),
+      stormy: L(
+        'Thank you for voicing the heavy clouds out loud—setting them onto tape means you don’t carry them alone.',
+        '谢谢你把沉重的情绪坦诚地交给这盘磁带——说出来的那一刻，乌云已经轻了一半。'
+      )
+    };
+    return map[moodId] || map.calm;
+  }
+
+  // ===== Live Recording Engine (Real Web Audio Mic + Simulated Voice Fallback) =====
+  let micStream = null, micAnalyser = null, micData = null, recTimer = null, simTypeTimer = null;
+  let mediaRecorder = null, recordedChunks = [], lastAudioBlobUrl = null;
+  let playAudioEl = null, playTimer = null;
+
+  async function toggleRecording() {
+    if (state.isRecording) {
+      stopRecording();
+      return;
+    }
+    playDeckClick(true);
+    stopPlayback();
+    state.isRecording = true;
+    state.elapsed = 0;
+    lastAudioBlobUrl = null;
+    recordedChunks = [];
+
+    // Try real microphone Web Audio metering
+    try {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        micAnalyser = audioCtx.createAnalyser();
+        micAnalyser.fftSize = 128;
+        src.connect(micAnalyser);
+        micData = new Uint8Array(micAnalyser.frequencyBinCount);
+        try {
+          mediaRecorder = new MediaRecorder(micStream);
+          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            if (recordedChunks.length > 0) {
+              lastAudioBlobUrl = URL.createObjectURL(new Blob(recordedChunks, { type: 'audio/webm' }));
+            }
+          };
+          mediaRecorder.start();
+        } catch (_) {}
+      }
+    } catch (_) {
+      // Graceful simulated demo recording when mic unavailable in sandbox/iframe
+      micStream = null;
+      micAnalyser = null;
+    }
+
+    // If transcript is empty and no real speech recognition, softly stream a realistic demo voice transcript
+    if (!state.draftTranscript.trim()) {
+      const sample = SAMPLE_SCRIPTS[state.promptIdx % SAMPLE_SCRIPTS.length];
+      const fullText = state.lang === 'en' ? sample.en : sample.zh;
+      let cursor = 0;
+      simTypeTimer = setInterval(() => {
+        if (!state.isRecording) return;
+        cursor += state.lang === 'en' ? 6 : 2;
+        state.draftTranscript = fullText.slice(0, cursor);
+        const ta = document.getElementById('transcriptInput');
+        if (ta) ta.value = state.draftTranscript;
+        updateLiveAnalysisDOM();
+        if (cursor >= fullText.length) {
+          clearInterval(simTypeTimer);
+          simTypeTimer = null;
+        }
+      }, 170);
+    }
+
+    recTimer = setInterval(() => {
+      state.elapsed += 0.1;
+      const tEl = document.getElementById('deckTimer');
+      const pEl = document.getElementById('deckProgress');
+      if (tEl) tEl.textContent = fmtDur(state.elapsed);
+      if (pEl) pEl.style.width = `${Math.min(100, (state.elapsed / 60) * 100)}%`;
+    }, 100);
+
+    renderTab();
+  }
+
+  function stopRecording() {
+    playDeckClick(true);
+    state.isRecording = false;
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+    if (simTypeTimer) { clearInterval(simTypeTimer); simTypeTimer = null; }
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try { mediaRecorder.stop(); } catch (_) {}
+    }
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+    micAnalyser = null;
+    renderTab();
+  }
+
+  function stopPlayback() {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    if (playAudioEl) { playAudioEl.pause(); playAudioEl = null; }
+    state.playingId = null;
+    state.playProgress = 0;
+  }
+
+  function togglePlayback(entryId) {
+    playDeckClick(false);
+    if (state.playingId === entryId) {
+      stopPlayback();
+      renderTab();
+      return;
+    }
+    stopPlayback();
+    const entry = state.entries.find(e => e.id === entryId);
+    if (!entry) return;
+    state.playingId = entryId;
+    state.playProgress = 0;
+
+    if (entry.audioUrl) {
+      playAudioEl = new Audio(entry.audioUrl);
+      playAudioEl.play().catch(() => {});
+      playAudioEl.onended = () => { stopPlayback(); renderTab(); };
+    }
+
+    const totalMs = Math.min(14000, Math.max(6000, entry.durationSeconds * 250));
+    const start = performance.now();
+    playTimer = setInterval(() => {
+      const pct = Math.min(1, (performance.now() - start) / totalMs);
+      state.playProgress = pct;
+      if (pct >= 1) {
+        stopPlayback();
+        renderTab();
+      } else {
+        updateArchivePlayerBars(entryId, pct);
+      }
+    }, 80);
+    renderTab();
+  }
+
+  function updateArchivePlayerBars(entryId, pct) {
+    const wrap = document.querySelector(`[data-bars="${entryId}"]`);
+    if (!wrap) return;
+    const bars = wrap.children;
+    const mood = MOODS[state.entries.find(e => e.id === entryId)?.mood || 'amber']?.color || '#E07A2F';
+    for (let i = 0; i < bars.length; i++) {
+      bars[i].style.background = (i / bars.length) <= pct ? mood : 'rgba(33,28,24,0.25)';
+    }
+  }
+
+  // ===== 60fps Canvas Waveform & Spinning Reel Loop =====
+  function animationLoop(ts) {
+    if (state.isRecording) {
+      let level = 0.25;
+      if (micAnalyser && micData) {
+        micAnalyser.getByteTimeDomainData(micData);
+        let sum = 0;
+        for (let i = 0; i < micData.length; i++) {
+          const v = (micData[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / micData.length);
+        level = Math.min(1, Math.max(0.12, rms * 3.8));
+      } else {
+        const t = ts * 0.004;
+        level = Math.min(0.95, Math.max(0.14, 0.38 + Math.sin(t * 1.9) * 0.26 + Math.cos(t * 4.3) * 0.18 + Math.random() * 0.14));
+      }
+      state.levels.shift();
+      state.levels.push(level);
+      state.reelAngle = (state.reelAngle + 2.4) % 360;
+
+      const lReel = document.getElementById('reelLeftSpokes');
+      const rReel = document.getElementById('reelRightSpokes');
+      if (lReel) lReel.setAttribute('transform', `rotate(${state.reelAngle} 32 32)`);
+      if (rReel) rReel.setAttribute('transform', `rotate(${state.reelAngle * 0.88} 32 32)`);
+    }
+
+    drawWaveform(ts);
+    requestAnimationFrame(animationLoop);
+  }
+
+  function drawWaveform(ts) {
+    const canvas = document.getElementById('waveCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (w === 0 || h === 0) return;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const midY = h / 2;
+    const analysis = analyzeText(state.draftTranscript);
+    const moodColor = MOODS[state.moodOverride || analysis.mood].color;
+
+    // Baseline
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+    // Vertical analog bars
+    const count = state.levels.length;
+    const step = w / count;
+    const barW = Math.max(2, step * 0.48);
+    for (let i = 0; i < count; i++) {
+      const val = state.isRecording ? state.levels[i] : (0.14 + Math.abs(Math.sin(i * 0.42)) * 0.14);
+      const bh = Math.max(4, val * h * 0.78);
+      ctx.fillStyle = state.isRecording ? hexAlpha(moodColor, 0.34 + val * 0.45) : hexAlpha(moodColor, 0.25);
+      roundRect(ctx, i * step + (step - barW) / 2, midY - bh / 2, barW, bh, barW / 2);
+      ctx.fill();
+    }
+
+    // Fluid wave ribbon
+    const phase = state.isRecording ? ts * 0.005 : 0.7;
+    const grad = ctx.createLinearGradient(0, midY, w, midY);
+    grad.addColorStop(0, '#4D9078');
+    grad.addColorStop(0.5, state.isRecording ? '#E07A2F' : moodColor);
+    grad.addColorStop(1, '#E5B25D');
+
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = state.isRecording ? 2.4 : 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+      const p = i / (count - 1);
+      const x = p * w;
+      const env = Math.sin(p * Math.PI);
+      const amp = (state.isRecording ? state.levels[i] : 0.22) * env * Math.sin(p * 10 + phase) * h * 0.42;
+      const y = midY + amp;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function hexAlpha(hex, a) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  // ===== Render Tabs =====
+  function renderHeaderAndDock() {
+    document.getElementById('brandTitle').textContent = L('EchoTape', '回声磁带');
+    document.getElementById('brandSub').textContent = L('100% On-Device Studio', '100% 离线声音日记');
+    document.getElementById('langEN').classList.toggle('active', state.lang === 'en');
+    document.getElementById('langZH').classList.toggle('active', state.lang === 'zh');
+
+    const tabs = [
+      { id: 'record',   icon: '🎙️', en: 'Record',   zh: '录音' },
+      { id: 'archive',  icon: '📼', en: 'Tapes',    zh: '档案' },
+      { id: 'spectrum', icon: '🗓️', en: 'Spectrum', zh: '光谱' },
+      { id: 'film',     icon: '🎞️', en: 'Film',     zh: '胶片' },
+      { id: 'vault',    icon: '🛡️', en: 'Vault',    zh: '隐私' }
+    ];
+    const dock = document.getElementById('bottomDock');
+    dock.innerHTML = tabs.map(t => `
+      <button class="dock-btn ${state.tab === t.id ? 'active' : ''}" data-tab="${t.id}">
+        <div style="font-size:16px;line-height:1">${t.icon}</div>
+        <span>${L(t.en, t.zh)}</span>
+      </button>
+    `).join('');
+
+    dock.querySelectorAll('.dock-btn').forEach(btn => {
+      btn.onclick = () => {
+        playDeckClick(false);
+        state.tab = btn.dataset.tab;
+        renderAll();
+      };
+    });
+  }
+
+  function reelSVG(id, accentColor) {
+    return `
+      <svg class="reel-svg" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="28" fill="#251E1B" stroke="#3E332C" stroke-width="1.5"/>
+        <circle cx="32" cy="32" r="23" fill="none" stroke="${accentColor}" stroke-opacity="0.28" stroke-width="1"/>
+        <circle cx="32" cy="32" r="18" fill="${accentColor}" fill-opacity="0.9"/>
+        <g id="${id}" transform="rotate(${state.reelAngle} 32 32)">
+          ${[0,60,120,180,240,300].map(a => `<rect x="30" y="17" width="4" height="8" rx="1.5" fill="#12100F" transform="rotate(${a} 32 32)"/>`).join('')}
+        </g>
+        <circle cx="32" cy="32" r="9" fill="#110F0E" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+      </svg>`;
+  }
+
+  function renderRecordTab(container) {
+    const prompt = PROMPTS[state.promptIdx % PROMPTS.length];
+    const analysis = analyzeText(state.draftTranscript);
+    const activeMood = MOODS[state.moodOverride || analysis.mood];
+    const hasDraft = state.draftTranscript.trim().length > 0 || state.elapsed > 0;
+
+    container.innerHTML = `
+      <div class="card">
+        <div class="prompt-top">
+          <div class="mono-label prompt-cat">✦ ${L(prompt.catEn, prompt.catZh)}</div>
+          <button class="pill-btn" id="nextPromptBtn">↻ ${L('Next Prompt', '换一题')}</button>
+        </div>
+        <div class="prompt-text serif">${L(prompt.en, prompt.zh)}</div>
+      </div>
+
+      <div class="cassette-shell ${state.isRecording ? 'recording' : ''}">
+        <div class="shell-screws">
+          <div class="screw"></div>
+          <div class="rec-status">
+            <span class="rec-led"></span>
+            <span>${state.isRecording ? L('REC • ON-DEVICE', '录音中 · 本地离线') : L('READY • SIDE A', '待机 · A面磁带')}</span>
+          </div>
+          <div class="screw"></div>
+        </div>
+
+        <div class="parchment-label">
+          <div class="label-top">
+            <span class="mood-tag-pill" id="deckMoodBadge" style="background:${activeMood.color}">
+              ${activeMood.icon} ${L(activeMood.en, activeMood.zh).toUpperCase()}
+            </span>
+            <span class="mono-label" style="color:var(--parchment-subtle)">${state.lang === 'en' ? 'EN-US • C60' : 'ZH-CN • C60'}</span>
+          </div>
+
+          <div class="tape-window">
+            ${reelSVG('reelLeftSpokes', '#4D9078')}
+            <canvas id="waveCanvas"></canvas>
+            ${reelSVG('reelRightSpokes', '#D95D5D')}
+          </div>
+
+          <div class="timer-row">
+            <span class="timer-val" id="deckTimer">${fmtDur(state.elapsed)}</span>
+            <div class="progress-track">
+              <div class="progress-fill" id="deckProgress" style="width:${Math.min(100, (state.elapsed / 60) * 100)}%; background:${state.isRecording ? '#E07A2F' : activeMood.color}"></div>
+            </div>
+            <span class="mono-label" style="color:var(--parchment-subtle)">01:00</span>
+          </div>
+        </div>
+
+        <div class="capstan-bar">
+          <div class="screw"></div>
+          <div class="capstan-bridge">
+            <span class="cap-hole"></span>
+            <span>${L('ON-DEVICE SPEECH • 0 KB CLOUD', '端侧离线识别 · 零上传')}</span>
+            <span class="cap-hole"></span>
+          </div>
+          <div class="screw"></div>
+        </div>
+      </div>
+
+      <div class="transport-row">
+        <button class="side-ctrl" id="quickSampleBtn">
+          <span style="font-size:16px">✨</span>
+          <span>${L('Quick Seed', '灵感示例')}</span>
+        </button>
+
+        <button class="rec-cta ${state.isRecording ? 'recording' : ''}" id="recBtn">
+          <div class="rec-icon-circle">${state.isRecording ? '■' : '🎙️'}</div>
+          <div class="rec-cta-text">
+            <span class="rec-cta-title">${state.isRecording ? L('Stop Tape', '停止录音') : L('Record Voice', '一键录音')}</span>
+            <span class="rec-cta-sub">${state.isRecording ? L('Tap to finish & analyze', '点击结束并本地分析') : L('30–60s private dump', '30–60秒离线语音倾诉')}</span>
+          </div>
+        </button>
+
+        <button class="side-ctrl" id="clearDraftBtn" ${!hasDraft && !state.isRecording ? 'style="opacity:0.45"' : ''}>
+          <span style="font-size:15px">🧹</span>
+          <span>${L('Clear', '清空')}</span>
+        </button>
+      </div>
+
+      <div class="card">
+        ${state.showQuickSamples ? `
+          <div class="sample-drawer">
+            <div class="mono-label" style="margin-bottom:7px">${L('Tap a sample voice note:', '点选示例随笔立即体验本地分析：')}</div>
+            <div class="chip-scroll">
+              ${SAMPLE_SCRIPTS.map((s, idx) => `<button class="chip" data-sample="${idx}" style="border-color:rgba(224,122,47,0.55)">${L(s.labelEn, s.labelZh)}</button>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="mono-label" style="margin-bottom:8px">〰️ ${L('LIVE TRANSCRIPT & MANUAL NOTE', '实时转写 / 手动输入')}</div>
+        <input class="dark-input" id="titleInput" placeholder="${L('Tape title (optional — auto-titled if blank)', '磁带标题（选填，留空将自动命名）')}" value="${escapeHtml(state.draftTitle)}" style="margin-bottom:8px" />
+        <textarea class="dark-textarea" id="transcriptInput" placeholder="${L('Tap Record Voice above or type your thoughts right here...', '点击上方「一键录音」或直接在此输入此刻的心情...')}">${escapeHtml(state.draftTranscript)}</textarea>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px">
+          <span class="mono-label">${L('MOOD DETECTION (TAP TO OVERRIDE)', '本地情绪识别（可手动调整）')}</span>
+          ${state.moodOverride ? `<button class="pill-btn" id="resetMoodAuto">${L('Auto', '自动')}</button>` : ''}
+        </div>
+
+        <div class="chip-scroll" id="moodOverrideRow" style="margin-bottom:10px">
+          ${MOOD_LIST.map(m => {
+            const sel = activeMood.id === m.id;
+            return `<button class="chip ${sel ? 'active' : ''}" data-mood="${m.id}" style="${sel ? `background:${m.color};border-color:${m.color}` : ''}">${m.icon} ${L(m.en, m.zh)}</button>`;
+          }).join('')}
+        </div>
+
+        <div id="liveAnalysisWrap" style="margin-bottom:12px"></div>
+
+        <button class="primary-parchment-btn" id="saveTapeBtn" ${!hasDraft || state.isRecording ? 'disabled' : ''}>
+          📼 ${L('Save to Cassette Tape', '封存为回声磁带')}
+        </button>
+      </div>
+    `;
+
+    updateLiveAnalysisDOM();
+
+    document.getElementById('nextPromptBtn').onclick = () => {
+      playDeckClick(false);
+      state.promptIdx = (state.promptIdx + 1) % PROMPTS.length;
+      renderTab();
+    };
+    document.getElementById('quickSampleBtn').onclick = () => {
+      playDeckClick(false);
+      state.showQuickSamples = !state.showQuickSamples;
+      renderTab();
+    };
+    document.getElementById('recBtn').onclick = toggleRecording;
+    document.getElementById('clearDraftBtn').onclick = () => {
+      if (state.isRecording) stopRecording();
+      playDeckClick(false);
+      state.draftTitle = '';
+      state.draftTranscript = '';
+      state.moodOverride = null;
+      state.elapsed = 0;
+      renderTab();
+    };
+    document.getElementById('titleInput').oninput = e => { state.draftTitle = e.target.value; };
+    document.getElementById('transcriptInput').oninput = e => {
+      state.draftTranscript = e.target.value;
+      updateLiveAnalysisDOM();
+      const btn = document.getElementById('saveTapeBtn');
+      if (btn) btn.disabled = !state.draftTranscript.trim() || state.isRecording;
+    };
+    const autoBtn = document.getElementById('resetMoodAuto');
+    if (autoBtn) autoBtn.onclick = () => { state.moodOverride = null; renderTab(); };
+
+    container.querySelectorAll('[data-mood]').forEach(b => {
+      b.onclick = () => { playDeckClick(false); state.moodOverride = b.dataset.mood; renderTab(); };
+    });
+    container.querySelectorAll('[data-sample]').forEach(b => {
+      b.onclick = () => {
+        playDeckClick(false);
+        const s = SAMPLE_SCRIPTS[Number(b.dataset.sample)];
+        state.draftTranscript = state.lang === 'en' ? s.en : s.zh;
+        state.moodOverride = null;
+        state.showQuickSamples = false;
+        renderTab();
+      };
+    });
+
+    document.getElementById('saveTapeBtn').onclick = () => {
+      const txt = state.draftTranscript.trim() || L('Voice memo recorded privately on-device.', '本地私密录制的原声磁带。');
+      const res = analyzeText(txt);
+      const chosenMood = state.moodOverride || res.mood;
+      const nextNum = state.entries.reduce((m, e) => Math.max(m, e.tapeNumber), 0) + 1;
+      const entry = {
+        id: 'tape-' + Date.now(),
+        tapeNumber: nextNum,
+        createdAt: new Date().toISOString(),
+        title: state.draftTitle.trim() || res.suggestedTitle,
+        transcript: txt,
+        mood: chosenMood,
+        tags: res.tags,
+        reflection: reflectionFor(chosenMood, res.tags[0]),
+        durationSeconds: Math.max(12, Math.round(state.elapsed || txt.length / 5)),
+        waveform: genWave(nextNum),
+        audioUrl: lastAudioBlobUrl,
+        isFavorite: false,
+        isDemoSeed: false
+      };
+      state.entries.unshift(entry);
+      state.filmEntryId = entry.id;
+      state.filmQuote = entry.transcript;
+      persistEntries();
+      state.draftTitle = '';
+      state.draftTranscript = '';
+      state.moodOverride = null;
+      state.elapsed = 0;
+      lastAudioBlobUrl = null;
+      playDeckClick(true);
+      showToast(L(`Saved SIDE A • #${String(nextNum).padStart(2,'0')} to Tape Archive`, `已封存 SIDE A · #${String(nextNum).padStart(2,'0')} 至磁带档案`));
+      renderTab();
+    };
+  }
+
+  function updateLiveAnalysisDOM() {
+    const wrap = document.getElementById('liveAnalysisWrap');
+    if (!wrap) return;
+    const txt = state.draftTranscript.trim();
+    const res = analyzeText(txt);
+    const activeMood = MOODS[state.moodOverride || res.mood];
+
+    const badge = document.getElementById('deckMoodBadge');
+    if (badge) {
+      badge.style.background = activeMood.color;
+      badge.textContent = `${activeMood.icon} ${L(activeMood.en, activeMood.zh).toUpperCase()}`;
+    }
+
+    if (!txt) {
+      wrap.innerHTML = '';
+      return;
+    }
+    wrap.innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px">
+        ${res.tags.map(t => `<span style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:${hexAlpha(activeMood.color, 0.2)};color:${activeMood.color}">#${escapeHtml(t)}</span>`).join('')}
+      </div>
+      <div class="reflection-box serif" style="border-left-color:${activeMood.color}">
+        “${escapeHtml(reflectionFor(activeMood.id, res.tags[0]))}”
+      </div>
+    `;
+  }
+
+  function renderArchiveTab(container) {
+    const q = state.search.trim().toLowerCase();
+    const filtered = state.entries.filter(e => {
+      if (state.favOnly && !e.isFavorite) return false;
+      if (state.moodFilter && e.mood !== state.moodFilter) return false;
+      if (!q) return true;
+      return e.title.toLowerCase().includes(q)
+        || e.transcript.toLowerCase().includes(q)
+        || e.tags.some(t => t.toLowerCase().includes(q));
+    });
+
+    container.innerHTML = `
+      <div style="margin-bottom:10px">
+        <input class="dark-input" id="archiveSearch" placeholder="🔍 ${L('Search transcripts, themes, titles...', '搜索转写文字、关键词或标题...')}" value="${escapeHtml(state.search)}" />
+      </div>
+
+      <div class="chip-scroll" style="margin-bottom:14px">
+        <button class="chip ${!state.moodFilter && !state.favOnly ? 'active' : ''}" data-af="all" style="${!state.moodFilter && !state.favOnly ? 'background:var(--amber);border-color:var(--amber)' : ''}">
+          📼 ${L(`All (${state.entries.length})`, `全部 (${state.entries.length})`)}
+        </button>
+        <button class="chip ${state.favOnly ? 'active' : ''}" data-af="fav" style="${state.favOnly ? 'background:var(--coral);border-color:var(--coral)' : ''}">
+          ❤️ ${L('Saved', '收藏')}
+        </button>
+        ${MOOD_LIST.map(m => {
+          const sel = state.moodFilter === m.id;
+          return `<button class="chip ${sel ? 'active' : ''}" data-af="${m.id}" style="${sel ? `background:${m.color};border-color:${m.color}` : ''}">${m.icon} ${L(m.en, m.zh)}</button>`;
+        }).join('')}
+      </div>
+
+      ${filtered.length === 0 ? `
+        <div class="card" style="text-align:center;padding:34px 18px">
+          <div style="font-size:32px;margin-bottom:8px">📼</div>
+          <div class="serif" style="font-size:15px;font-weight:700;margin-bottom:6px">${L('No matching tapes on this shelf', '这一架上还没有匹配的磁带')}</div>
+          <div style="font-size:12.5px;color:var(--stone-muted)">${L('Clear filters or record a new voice echo on the Record Deck.', '请清除筛选，或前往录音卡座录下新的声音回声。')}</div>
+        </div>
+      ` : filtered.map(e => {
+        const mood = MOODS[e.mood] || MOODS.calm;
+        const d = new Date(e.createdAt);
+        const dateStr = state.lang === 'en'
+          ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' • ' + d.toTimeString().slice(0, 5)
+          : `${d.getMonth() + 1}月${d.getDate()}日 • ${d.toTimeString().slice(0, 5)}`;
+        const isPlay = state.playingId === e.id;
+        return `
+          <div class="vintage-card" style="${isPlay ? `border:2px solid ${mood.color}` : ''}">
+            <div class="vintage-spine" style="background:${mood.color}">
+              <span>${mood.icon} ${L(mood.en, mood.zh).toUpperCase()} • SIDE A #${String(e.tapeNumber).padStart(2,'0')}</span>
+              <span>${dateStr}</span>
+            </div>
+            <div class="vintage-body">
+              <div class="vintage-head">
+                <div>
+                  <div class="vintage-title serif">${escapeHtml(e.title)}</div>
+                  ${e.isDemoSeed ? `<div class="mono-label" style="color:${mood.color};margin-top:2px">${L('Sample Tape', '示例磁带')}</div>` : ''}
+                </div>
+                <button class="fav-btn" data-fav="${e.id}" title="Favorite">${e.isFavorite ? '❤️' : '🤍'}</button>
+              </div>
+              <div class="vintage-transcript">${escapeHtml(e.transcript)}</div>
+              <div class="mini-player">
+                <button class="play-circle" data-play="${e.id}">${isPlay ? '❚❚' : '▶'}</button>
+                <div class="mini-bars" data-bars="${e.id}">
+                  ${(e.waveform || genWave(e.tapeNumber)).map((v, idx, arr) => {
+                    const played = isPlay && (idx / arr.length) <= state.playProgress;
+                    return `<div class="mini-bar" style="height:${Math.round(v * 20)}px;background:${played ? mood.color : 'rgba(33,28,24,0.24)'}"></div>`;
+                  }).join('')}
+                </div>
+                <span class="mono-label" style="color:var(--parchment-subtle)">${fmtDur(e.durationSeconds)}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--parchment-subtle);font-style:italic;margin-bottom:9px">“${escapeHtml(e.reflection)}”</div>
+              <div class="vintage-foot">
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  ${e.tags.slice(0, 3).map(t => `<span class="tag-pill" style="background:${hexAlpha(mood.color, 0.16)}">#${escapeHtml(t)}</span>`).join('')}
+                </div>
+                <div style="display:flex;gap:6px">
+                  <button class="pill-btn" data-tofilm="${e.id}" style="background:var(--espresso);color:var(--parchment);border:none">🎞️ ${L('Film Card', '做日签')}</button>
+                  <button class="pill-btn" data-del="${e.id}" style="background:rgba(217,93,93,0.14);color:#b83c3c;border:none">✕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+
+    const sInput = document.getElementById('archiveSearch');
+    sInput.oninput = e => { state.search = e.target.value; renderTab(); sInput.focus(); };
+
+    container.querySelectorAll('[data-af]').forEach(btn => {
+      btn.onclick = () => {
+        playDeckClick(false);
+        const val = btn.dataset.af;
+        if (val === 'all') { state.moodFilter = null; state.favOnly = false; }
+        else if (val === 'fav') { state.favOnly = !state.favOnly; }
+        else { state.moodFilter = state.moodFilter === val ? null : val; }
+        renderTab();
+      };
+    });
+    container.querySelectorAll('[data-play]').forEach(b => b.onclick = () => togglePlayback(b.dataset.play));
+    container.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => {
+      playDeckClick(false);
+      const item = state.entries.find(x => x.id === b.dataset.fav);
+      if (item) { item.isFavorite = !item.isFavorite; persistEntries(); renderTab(); }
+    });
+    container.querySelectorAll('[data-tofilm]').forEach(b => b.onclick = () => {
+      playDeckClick(false);
+      const item = state.entries.find(x => x.id === b.dataset.tofilm);
+      if (item) {
+        state.filmEntryId = item.id;
+        state.filmQuote = item.transcript;
+        state.tab = 'film';
+        renderAll();
+      }
+    });
+    container.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      playDeckClick(true);
+      if (state.playingId === b.dataset.del) stopPlayback();
+      state.entries = state.entries.filter(x => x.id !== b.dataset.del);
+      persistEntries();
+      renderTab();
+    });
+  }
+
+  function renderSpectrumTab(container) {
+    const totalSecs = state.entries.reduce((s, e) => s + (e.durationSeconds || 0), 0);
+    const totalMins = Math.max(1, Math.round(totalSecs / 60));
+    const favCount = state.entries.filter(e => e.isFavorite).length;
+
+    const firstDay = new Date(state.calYear, state.calMonth, 1);
+    const startWeekday = firstDay.getDay();
+    const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+    const todayK = dateKey(new Date());
+
+    const dayMap = {};
+    for (const e of state.entries) {
+      const k = dateKey(new Date(e.createdAt));
+      if (!dayMap[k]) dayMap[k] = [];
+      dayMap[k].push(e);
+    }
+
+    const monthTitle = state.lang === 'en'
+      ? firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+      : `${state.calYear}年 ${state.calMonth + 1}月`;
+
+    const weekdays = state.lang === 'en' ? ['S','M','T','W','T','F','S'] : ['日','一','二','三','四','五','六'];
+
+    const calCells = [];
+    for (let i = 0; i < startWeekday; i++) calCells.push('<div></div>');
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dk = dateKey(new Date(state.calYear, state.calMonth, d));
+      const items = dayMap[dk] || [];
+      const mood = items[0] ? MOODS[items[0].mood] : null;
+      const cls = ['cal-day', mood ? 'has-mood' : '', dk === todayK ? 'today' : '', dk === state.selectedDayKey ? 'selected' : ''].join(' ');
+      calCells.push(`<div class="${cls}" data-dk="${dk}" style="${mood ? `background:${mood.color}` : ''}">${d}</div>`);
+    }
+
+    const selEntries = dayMap[state.selectedDayKey] || [];
+    const total = Math.max(1, state.entries.length);
+    const counts = MOOD_LIST.map(m => ({ mood: m, count: state.entries.filter(e => e.mood === m.id).length }))
+      .sort((a, b) => b.count - a.count);
+
+    // Top themes
+    const tagFreq = {};
+    state.entries.forEach(e => e.tags.forEach(t => { tagFreq[t] = (tagFreq[t] || 0) + 1; }));
+    const topThemes = Object.entries(tagFreq).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+    const dominant = counts[0];
+    const topTag = topThemes[0]?.[0] || L('Creative Flow', '心流创作');
+
+    container.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-tile">
+          <div style="color:var(--amber)">📼</div>
+          <div class="stat-val">${state.entries.length}</div>
+          <div style="font-size:11px;color:var(--stone-muted)">${L('Tapes Saved', '磁带总数')}</div>
+        </div>
+        <div class="stat-tile">
+          <div style="color:var(--sage)">〰️</div>
+          <div class="stat-val">${totalMins}m</div>
+          <div style="font-size:11px;color:var(--stone-muted)">${L('Voice Time', '录音时长')}</div>
+        </div>
+        <div class="stat-tile">
+          <div style="color:var(--coral)">❤️</div>
+          <div class="stat-val">${favCount}</div>
+          <div style="font-size:11px;color:var(--stone-muted)">${L('Starred', '珍藏磁带')}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="mono-label" style="color:var(--amber)">${L('MOOD SPECTRUM CALENDAR', '情绪光谱日历')}</div>
+            <div class="serif" style="font-size:17px;font-weight:700;margin-top:2px">${monthTitle}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="pill-btn" id="prevMonthBtn">◀</button>
+            <button class="pill-btn" id="nextMonthBtn">▶</button>
+          </div>
+        </div>
+
+        <div class="cal-grid">
+          ${weekdays.map(w => `<div class="cal-head">${w}</div>`).join('')}
+          ${calCells.join('')}
+        </div>
+
+        <div class="chip-scroll" style="margin-top:12px">
+          ${MOOD_LIST.map(m => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--stone-muted);white-space:nowrap"><span style="width:8px;height:8px;border-radius:50%;background:${m.color}"></span>${L(m.en, m.zh)}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span class="mono-label" style="color:var(--amber)">${state.selectedDayKey}</span>
+          <span class="mono-label">${L(`${selEntries.length} tape(s)`, `${selEntries.length} 盘磁带`)}</span>
+        </div>
+        ${selEntries.length === 0
+          ? `<div style="font-size:12.5px;color:var(--stone-dim)">${L('No voice tapes recorded on this day.', '这一天还没有录制声音磁带。')}</div>`
+          : selEntries.map(e => `
+              <div style="display:flex;align-items:center;gap:10px;background:var(--espresso-deep);padding:10px;border-radius:12px;margin-top:6px">
+                <span style="width:10px;height:10px;border-radius:50%;background:${MOODS[e.mood].color};flex-shrink:0"></span>
+                <div style="flex:1;min-width:0">
+                  <div class="serif" style="font-size:13.5px;font-weight:700">${escapeHtml(e.title)}</div>
+                  <div style="font-size:11.5px;color:var(--stone-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(e.transcript)}</div>
+                </div>
+                <button class="pill-btn" data-calfilm="${e.id}">🎞️</button>
+              </div>
+            `).join('')
+        }
+      </div>
+
+      <div class="card">
+        <div class="mono-label">${L('MOOD DISTRIBUTION', '情绪色彩分布')}</div>
+        <div class="dist-stacked">
+          ${counts.filter(c => c.count > 0).map(c => `<div style="width:${(c.count / total) * 100}%;background:${c.mood.color}"></div>`).join('')}
+        </div>
+        ${counts.map(c => {
+          const pct = state.entries.length ? Math.round((c.count / total) * 100) : 0;
+          return `
+            <div class="dist-row">
+              <span style="width:18px">${c.mood.icon}</span>
+              <span style="width:74px;font-weight:600">${L(c.mood.en, c.mood.zh)}</span>
+              <div class="dist-bar-bg"><div style="width:${pct}%;height:100%;background:${c.mood.color}"></div></div>
+              <span class="mono-label" style="width:34px;text-align:right">${pct}%</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="mono-label">${L('TOP RECURRING THEMES', '高频关键词云')}</span>
+          <span class="mono-label" style="color:var(--sage)">${L('On-Device NLP', '本地提取')}</span>
+        </div>
+        <div class="cloud-wrap">
+          ${topThemes.map(([tag, cnt], idx) => `<span class="cloud-pill ${idx < 3 ? 'top' : ''}">#${escapeHtml(tag)} <b style="opacity:0.7;margin-left:3px">${cnt}</b></span>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mono-label">${L('ON-DEVICE PATTERN INSIGHTS', '本地情绪规律洞察')}</div>
+        <div class="insight-item">
+          <div class="insight-icon" style="background:rgba(77,144,120,0.2)">🌙</div>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;margin-bottom:3px">${L('Your calmest entries happen in the evening', '你的情绪在傍晚与夜晚最舒展')}</div>
+            <div style="font-size:12px;color:var(--stone-muted);line-height:1.45">${L('Evening reflections show the highest serenity score across your local cassette archive.', '本地统计显示，傍晚录制的磁带拥有最高的平和与明媚指数。')}</div>
+          </div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-icon" style="background:rgba(224,122,47,0.2)">✨</div>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;margin-bottom:3px">${L(`Top theme this week: ${topTag}`, `本周高频主题：${topTag}`)}</div>
+            <div style="font-size:12px;color:var(--stone-muted);line-height:1.45">${L(`Dominant tape tone is ${dominant.mood.en} (${Math.round((dominant.count / total) * 100)}%) — computed 100% locally.`, `主色调为「${dominant.mood.zh}」（占比 ${Math.round((dominant.count / total) * 100)}%），100% 本地计算。`)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('prevMonthBtn').onclick = () => {
+      playDeckClick(false);
+      state.calMonth--;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      renderTab();
+    };
+    document.getElementById('nextMonthBtn').onclick = () => {
+      playDeckClick(false);
+      state.calMonth++;
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderTab();
+    };
+    container.querySelectorAll('[data-dk]').forEach(el => {
+      el.onclick = () => { playDeckClick(false); state.selectedDayKey = el.dataset.dk; renderTab(); };
+    });
+    container.querySelectorAll('[data-calfilm]').forEach(el => {
+      el.onclick = () => {
+        const item = state.entries.find(x => x.id === el.dataset.calfilm);
+        if (item) { state.filmEntryId = item.id; state.filmQuote = item.transcript; state.tab = 'film'; renderAll(); }
+      };
+    });
+  }
+
+  function renderFilmTab(container) {
+    const entry = state.entries.find(e => e.id === state.filmEntryId) || state.entries[0];
+    if (!entry) {
+      container.innerHTML = `<div class="card" style="text-align:center;padding:34px">${L('Record a tape first to create a 35mm film card.', '先录一盘磁带，再来冲洗你的 35mm 胶片日签。')}</div>`;
+      return;
+    }
+    state.filmEntryId = entry.id;
+    const mood = MOODS[entry.mood] || MOODS.radiant;
+    const quote = (state.filmQuote || entry.transcript).trim();
+    const d = new Date(entry.createdAt);
+    const stamp = `${d.getFullYear()} · ${String(d.getMonth() + 1).padStart(2, '0')} · ${String(d.getDate()).padStart(2, '0')}`;
+    const waveBars = (entry.waveform || genWave(entry.tapeNumber)).map((v, i, arr) =>
+      `<div style="flex:1;height:${Math.round(v * 22)}px;border-radius:2px;background:${i / arr.length < 0.72 ? mood.color : 'rgba(125,115,105,0.3)'}"></div>`
+    ).join('');
+
+    let cardHtml = '';
+    if (state.filmStyle === 'kodak') {
+      const sprockets = '<div class="sprockets">' + '<div class="sprocket"></div>'.repeat(8) + '</div>';
+      cardHtml = `
+        <div class="film-kodak">
+          <div class="film-rebate"><span>◀ 36A</span><span>ECHO 400 • 35MM</span><span>KODAK WARM ▶</span></div>
+          <div class="film-middle">
+            ${sprockets}
+            <div class="kodak-inner">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <span class="mood-tag-pill" style="background:${mood.color}">${mood.icon} ${L(mood.en, mood.zh).toUpperCase()}</span>
+                <span class="mono-label" style="color:var(--parchment-subtle)">${fmtDur(entry.durationSeconds)}</span>
+              </div>
+              <div class="serif" style="font-size:18px;font-weight:700;margin-bottom:10px">${escapeHtml(entry.title)}</div>
+              <div class="serif" style="font-size:13.5px;line-height:1.58;color:rgba(33,28,24,0.88);margin-bottom:12px">“${escapeHtml(quote)}”</div>
+              <div style="display:flex;align-items:center;gap:2px;height:24px;margin-bottom:10px">${waveBars}</div>
+              ${state.filmShowTags ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">${entry.tags.slice(0,3).map(t => `<span class="tag-pill" style="background:${hexAlpha(mood.color, 0.16)}">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px">
+                <span class="mono-label" style="color:var(--parchment-subtle)">ECHOTAPE • 回声磁带</span>
+                ${state.filmShowDate ? `<span class="mono-label" style="color:var(--amber)">${stamp}</span>` : ''}
+              </div>
+            </div>
+            ${sprockets}
+          </div>
+          <div class="film-rebate" style="padding:7px 10px 2px"><span>SIDE A • #${String(entry.tapeNumber).padStart(2,'0')}</span><span>100% ON-DEVICE</span></div>
+        </div>
+      `;
+    } else if (state.filmStyle === 'midnight') {
+      cardHtml = `
+        <div class="film-midnight" style="border:1.5px solid ${hexAlpha(mood.color, 0.6)}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+            <div>
+              <div class="mono-label" style="color:${mood.color}">CrO2 HIGH BIAS • 90</div>
+              <div class="serif" style="font-size:19px;font-weight:700;margin-top:3px">${escapeHtml(entry.title)}</div>
+            </div>
+            <div style="width:40px;height:40px;border-radius:50%;background:${hexAlpha(mood.color, 0.2)};display:flex;align-items:center;justify-content:center;font-size:18px">${mood.icon}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;background:#100e0d;border:1px solid ${hexAlpha(mood.color, 0.4)};border-radius:12px;padding:10px 12px;margin-bottom:14px">
+            <span style="width:22px;height:22px;border-radius:50%;border:3px solid #4D9078;flex-shrink:0"></span>
+            <div style="flex:1;display:flex;align-items:center;gap:2px;height:24px">${waveBars}</div>
+            <span style="width:22px;height:22px;border-radius:50%;border:3px solid #D95D5D;flex-shrink:0"></span>
+          </div>
+          <div class="serif" style="font-size:14.5px;line-height:1.6;color:rgba(247,241,231,0.92);margin-bottom:14px">“${escapeHtml(quote)}”</div>
+          ${state.filmShowTags ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${entry.tags.slice(0,3).map(t => `<span style="font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:${hexAlpha(mood.color, 0.2)};color:${mood.color}">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+          <div style="display:flex;justify-content:space-between;border-top:1px solid var(--walnut-border);padding-top:10px">
+            <span class="mono-label">${L(mood.en, mood.zh)} • SIDE A #${String(entry.tapeNumber).padStart(2,'0')}</span>
+            ${state.filmShowDate ? `<span class="mono-label" style="color:var(--amber)">${stamp}</span>` : ''}
+          </div>
+        </div>
+      `;
+    } else {
+      cardHtml = `
+        <div class="film-minimal">
+          <div style="background:${hexAlpha(mood.color, 0.1)};border-radius:12px;padding:16px;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span style="display:inline-flex;align-items:center;gap:6px;font-family:monospace;font-size:10.5px;font-weight:800"><span style="width:10px;height:10px;border-radius:50%;background:${mood.color}"></span>${L(mood.en, mood.zh).toUpperCase()}</span>
+              <span class="mono-label" style="color:var(--parchment-subtle)">SIDE A #${String(entry.tapeNumber).padStart(2,'0')}</span>
+            </div>
+            <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:8px">${escapeHtml(entry.title)}</div>
+            <div class="serif" style="font-size:14px;line-height:1.6;color:rgba(33,28,24,0.85)">${escapeHtml(quote)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:2px;height:22px;margin-bottom:10px">${waveBars}</div>
+          ${state.filmShowTags ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${entry.tags.slice(0,3).map(t => `<span class="tag-pill" style="background:transparent;border:1px solid rgba(33,28,24,0.2)">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="serif" style="font-size:12px;font-weight:700">EchoTape · 回声磁带</span>
+            ${state.filmShowDate ? `<span class="mono-label" style="color:var(--parchment-subtle)">${stamp}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="mono-label" style="margin-bottom:7px">${L('CHOOSE A TAPE', '选择磁带生成日签')}</div>
+      <div class="chip-scroll" style="margin-bottom:12px">
+        ${state.entries.map(e => {
+          const sel = e.id === entry.id;
+          return `<button class="chip" data-fentry="${e.id}" style="${sel ? `background:var(--parchment);color:var(--parchment-ink);border-color:${MOODS[e.mood].color}` : ''}">
+            <span style="width:8px;height:8px;border-radius:50%;background:${MOODS[e.mood].color}"></span>
+            ${escapeHtml(e.title.slice(0, 22))}
+          </button>`;
+        }).join('')}
+      </div>
+
+      <div class="frame-picker">
+        <button class="frame-btn ${state.filmStyle === 'kodak' ? 'active' : ''}" data-fstyle="kodak">🎞️ ${L('Kodak 35mm', '柯达 35mm')}</button>
+        <button class="frame-btn ${state.filmStyle === 'midnight' ? 'active' : ''}" data-fstyle="midnight">📼 ${L('Midnight', '午夜磁带')}</button>
+        <button class="frame-btn ${state.filmStyle === 'minimal' ? 'active' : ''}" data-fstyle="minimal">📄 ${L('Minimal Cream', '极简羊皮纸')}</button>
+      </div>
+
+      <div class="film-preview-wrap">${cardHtml}</div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="mono-label">${L('QUOTE EXCERPT', '日签文案编辑')}</span>
+          <div style="display:flex;gap:8px">
+            <button class="pill-btn" id="useTransBtn">${L('Transcript', '原话')}</button>
+            <button class="pill-btn" id="useReflBtn">${L('Reflection', '回响')}</button>
+          </div>
+        </div>
+        <textarea class="dark-textarea" id="filmQuoteInput" style="min-height:68px;margin-bottom:10px">${escapeHtml(quote)}</textarea>
+        <div style="display:flex;justify-content:space-between;gap:12px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer">
+            <div class="switch ${state.filmShowDate ? 'on' : ''}" id="toggleFilmDate"></div>
+            <span>${L('Date Stamp', '日期印记')}</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer">
+            <div class="switch ${state.filmShowTags ? 'on' : ''}" id="toggleFilmTags"></div>
+            <span>${L('Theme Tags', '主题标签')}</span>
+          </label>
+        </div>
+      </div>
+
+      <button class="primary-parchment-btn" id="downloadPngBtn">
+        ⬇️ ${L('Download 35mm Film Card PNG', '下载高清 35mm 胶片日签 PNG')}
+      </button>
+    `;
+
+    container.querySelectorAll('[data-fentry]').forEach(b => b.onclick = () => {
+      playDeckClick(false);
+      const item = state.entries.find(x => x.id === b.dataset.fentry);
+      if (item) { state.filmEntryId = item.id; state.filmQuote = item.transcript; renderTab(); }
+    });
+    container.querySelectorAll('[data-fstyle]').forEach(b => b.onclick = () => {
+      playDeckClick(false);
+      state.filmStyle = b.dataset.fstyle;
+      renderTab();
+    });
+    document.getElementById('useTransBtn').onclick = () => { state.filmQuote = entry.transcript; renderTab(); };
+    document.getElementById('useReflBtn').onclick = () => { state.filmQuote = entry.reflection; renderTab(); };
+    document.getElementById('filmQuoteInput').oninput = e => { state.filmQuote = e.target.value; };
+    document.getElementById('filmQuoteInput').onblur = () => renderTab();
+    document.getElementById('toggleFilmDate').onclick = () => { state.filmShowDate = !state.filmShowDate; renderTab(); };
+    document.getElementById('toggleFilmTags').onclick = () => { state.filmShowTags = !state.filmShowTags; renderTab(); };
+    document.getElementById('downloadPngBtn').onclick = () => downloadFilmPNG(entry, mood, quote, stamp);
+  }
+
+  function downloadFilmPNG(entry, mood, quote, stamp) {
+    playDeckClick(true);
+    const c = document.createElement('canvas');
+    const W = 900, H = 1120;
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+
+    const isMidnight = state.filmStyle === 'midnight';
+    const isMinimal = state.filmStyle === 'minimal';
+
+    // Background frame
+    ctx.fillStyle = isMinimal ? '#FBF7F0' : (isMidnight ? '#181513' : '#151210');
+    roundRect(ctx, 0, 0, W, H, 42); ctx.fill();
+
+    // Inner artwork area
+    if (state.filmStyle === 'kodak') {
+      // Gold rebates
+      ctx.fillStyle = '#E5B25D';
+      ctx.font = 'bold 22px ui-monospace, monospace';
+      ctx.fillText('◀ 36A', 46, 52);
+      ctx.fillText('ECHO 400 • 35MM', 340, 52);
+      ctx.fillText('KODAK WARM ▶', 690, 52);
+      ctx.fillText(`SIDE A • #${String(entry.tapeNumber).padStart(2,'0')}`, 46, H - 30);
+      ctx.fillText('100% ON-DEVICE', 670, H - 30);
+
+      // Sprockets
+      ctx.fillStyle = '#2B2521';
+      for (let i = 0; i < 10; i++) {
+        const y = 96 + i * 94;
+        roundRect(ctx, 24, y, 26, 44, 6); ctx.fill();
+        roundRect(ctx, W - 50, y, 26, 44, 6); ctx.fill();
+      }
+      const g = ctx.createLinearGradient(80, 80, W - 80, H - 80);
+      g.addColorStop(0, '#FBF7F0'); g.addColorStop(1, '#F1E3CE');
+      ctx.fillStyle = g;
+      roundRect(ctx, 74, 82, W - 148, H - 164, 22); ctx.fill();
+    } else if (isMidnight) {
+      ctx.strokeStyle = mood.color;
+      ctx.lineWidth = 6;
+      roundRect(ctx, 18, 18, W - 36, H - 36, 36); ctx.stroke();
+    } else {
+      ctx.fillStyle = hexAlpha(mood.color, 0.11);
+      roundRect(ctx, 56, 56, W - 112, H - 250, 28); ctx.fill();
+    }
+
+    const ink = isMidnight ? '#F7F1E7' : '#211C18';
+    const subtle = isMidnight ? '#A89E93' : '#6D635B';
+    const left = state.filmStyle === 'kodak' ? 122 : 90;
+    const maxW = W - left * 2;
+
+    // Mood pill
+    ctx.fillStyle = mood.color;
+    roundRect(ctx, left, 138, 220, 48, 24); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 22px ui-monospace, monospace';
+    ctx.fillText(L(mood.en, mood.zh).toUpperCase(), left + 26, 170);
+
+    // Title
+    ctx.fillStyle = ink;
+    ctx.font = 'bold 42px Georgia, serif';
+    const titleY = wrapCanvasText(ctx, entry.title, left, 260, maxW, 54, 2);
+
+    // Quote
+    ctx.fillStyle = isMidnight ? 'rgba(247,241,231,0.92)' : 'rgba(33,28,24,0.86)';
+    ctx.font = '32px Georgia, serif';
+    wrapCanvasText(ctx, `“${quote}”`, left, titleY + 52, maxW, 50, 7);
+
+    // Waveform bars
+    const samples = entry.waveform || genWave(entry.tapeNumber);
+    const barBaseY = H - 260;
+    const step = maxW / samples.length;
+    for (let i = 0; i < samples.length; i++) {
+      const bh = Math.max(12, samples[i] * 78);
+      ctx.fillStyle = i / samples.length < 0.72 ? mood.color : 'rgba(125,115,105,0.35)';
+      roundRect(ctx, left + i * step, barBaseY - bh / 2, step * 0.54, bh, 4);
+      ctx.fill();
+    }
+
+    // Tags
+    if (state.filmShowTags) {
+      ctx.fillStyle = subtle;
+      ctx.font = 'bold 24px -apple-system, sans-serif';
+      ctx.fillText(entry.tags.slice(0, 3).map(t => `#${t}`).join('   '), left, H - 178);
+    }
+
+    // Footer
+    ctx.fillStyle = subtle;
+    ctx.font = 'bold 22px ui-monospace, monospace';
+    ctx.fillText('ECHOTAPE · 回声磁带', left, H - 118);
+    if (state.filmShowDate) {
+      ctx.fillStyle = isMinimal ? subtle : '#E07A2F';
+      ctx.fillText(stamp, W - left - 210, H - 118);
+    }
+
+    const link = document.createElement('a');
+    link.download = `EchoTape_${state.filmStyle}_#${entry.tapeNumber}.png`;
+    link.href = c.toDataURL('image/png');
+    link.click();
+    showToast(L('Downloaded high-res 35mm PNG!', '已下载高清 35mm 胶片日签 PNG！'));
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const chars = Array.from(text);
+    let line = '', lines = 0, currY = y;
+    for (let i = 0; i < chars.length; i++) {
+      const test = line + chars[i];
+      if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+        ctx.fillText(line, x, currY);
+        line = chars[i];
+        currY += lineHeight;
+        lines++;
+        if (lines >= maxLines - 1) break;
+      } else {
+        line = test;
+      }
+    }
+    if (line) {
+      ctx.fillText(lines >= maxLines - 1 && line.length > 2 ? line + '…' : line, x, currY);
+    }
+    return currY;
+  }
+
+  function renderVaultTab(container) {
+    const jsonStr = JSON.stringify(state.entries, null, 2);
+    const kb = (new Blob([jsonStr]).size / 1024).toFixed(1);
+    const hasDemo = state.entries.some(e => e.isDemoSeed);
+
+    container.innerHTML = `
+      <div class="card" style="border-color:rgba(77,144,120,0.65)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div style="width:46px;height:46px;border-radius:14px;background:rgba(77,144,120,0.22);display:flex;align-items:center;justify-content:center;font-size:22px">🛡️</div>
+          <div>
+            <div class="mono-label" style="color:var(--sage)">${L('100% ON-DEVICE PRIVACY VAULT', '100% 端侧隐私保险箱')}</div>
+            <div class="serif" style="font-size:17.5px;font-weight:700;margin-top:2px">${L('0 KB uploaded to servers', '已上传服务器：0 KB')}</div>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:var(--stone-muted);line-height:1.5">
+          ${L('Every recording, transcript, and mood reflection runs 100% locally on your device. Zero accounts, zero servers, zero tracking.', '每一段录音、语音转写与情绪分析均 100% 本地完成，无需账号、零云端上传、零追踪。')}
+        </div>
+        <div class="vault-grid">
+          <div class="vault-pill"><div class="mono-label" style="color:var(--sage);font-size:13px">0 KB</div><div style="font-size:10px;color:var(--stone-muted);margin-top:3px">${L('Cloud Sync', '云端上传')}</div></div>
+          <div class="vault-pill"><div class="mono-label" style="color:var(--amber);font-size:13px">${kb} KB</div><div style="font-size:10px;color:var(--stone-muted);margin-top:3px">${L('Local Data', '本地存储')}</div></div>
+          <div class="vault-pill"><div class="mono-label" style="color:var(--lavender);font-size:13px">${state.entries.length}</div><div style="font-size:10px;color:var(--stone-muted);margin-top:3px">${L('Saved Tapes', '本地磁带')}</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(229,178,93,0.5)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="serif" style="font-size:17px;font-weight:700">👑 EchoTape Pro</div>
+          <span class="mono-label" style="color:var(--gold);background:rgba(229,178,93,0.16);padding:4px 9px;border-radius:99px">${L('STOREKIT 2', '工作室会员')}</span>
+        </div>
+        <div style="font-size:12.5px;line-height:1.7;color:rgba(247,241,231,0.9);margin-bottom:12px">
+          ✓ ${L('Unlimited 35mm Film Stocks & Ultra-HD Exports', '无限高清 35mm 胶片画框与日签导出')}<br/>
+          ✓ ${L('Deep Yearly Mood Spectrum & Theme Archive', '年度情绪光谱长卷与深度主题洞察')}<br/>
+          ✓ ${L('Support 100% Independent Zero-Tracking Craft', '支持 100% 离线零追踪独立开发')}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="background:var(--espresso-deep);padding:11px;border-radius:12px">
+            <div style="font-size:12.5px;font-weight:700">${L('Monthly Studio', '月度工作室')}</div>
+            <div class="mono-label" style="color:var(--gold);margin-top:3px">$2.99 / mo</div>
+          </div>
+          <div style="background:var(--espresso-deep);padding:11px;border-radius:12px">
+            <div style="font-size:12.5px;font-weight:700">${L('Lifetime Tape', '终身买断')}</div>
+            <div class="mono-label" style="color:var(--amber);margin-top:3px">$19.99</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mono-label" style="margin-bottom:10px">${L('EXPORT LOCAL ARCHIVE', '导出本地文字档案')}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+          <button class="primary-parchment-btn" id="exportMdBtn" style="font-size:13px;padding:11px">📄 Markdown</button>
+          <button class="primary-parchment-btn" id="exportJsonBtn" style="font-size:13px;padding:11px;background:var(--studio-elevated);color:var(--cream-ink);border:1px solid var(--walnut-border)">{ } JSON</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mono-label" style="margin-bottom:4px">${L('STUDIO PREFERENCES', '工作室偏好')}</div>
+        <div class="pref-row">
+          <span>🌐 ${L('Language (EN / 简体中文)', '界面语言（EN / 简体中文）')}</span>
+          <button class="pill-btn" id="prefLangBtn">${state.lang === 'en' ? 'English → 中文' : '中文 → English'}</button>
+        </div>
+        <div class="pref-row">
+          <span>🔊 ${L('Analog Click Sounds', '机械卡座音效')}</span>
+          <div class="switch ${state.soundEnabled ? 'on' : ''}" id="toggleSound"></div>
+        </div>
+        <div class="pref-row">
+          <span>${hasDemo ? '✨ ' + L('Clear Pre-Seeded Demo Tapes', '清除预置示例磁带') : '↻ ' + L('Restore 3 Sample Tapes', '重新加载示例磁带')}</span>
+          <button class="pill-btn" id="demoActionBtn">${hasDemo ? L('Clear', '清除') : L('Restore', '恢复')}</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('exportMdBtn').onclick = () => {
+      const md = ['# EchoTape · 回声磁带 Archive\n'].concat(state.entries.map(e =>
+        `## SIDE A #${String(e.tapeNumber).padStart(2,'0')} — ${e.title}\n- Mood: ${MOODS[e.mood].en} / ${MOODS[e.mood].zh}\n- Tags: ${e.tags.map(t => '#'+t).join(' ')}\n\n${e.transcript}\n\n> ${e.reflection}\n`
+      )).join('\n---\n\n');
+      downloadText(md, 'EchoTape_Archive.md', 'text/markdown');
+      showToast(L('Exported Markdown archive!', '已导出 Markdown 档案！'));
+    };
+    document.getElementById('exportJsonBtn').onclick = () => {
+      downloadText(jsonStr, 'EchoTape_Archive.json', 'application/json');
+      showToast(L('Exported JSON archive!', '已导出 JSON 档案！'));
+    };
+    document.getElementById('prefLangBtn').onclick = () => {
+      playDeckClick(false);
+      state.lang = state.lang === 'en' ? 'zh' : 'en';
+      renderAll();
+    };
+    document.getElementById('toggleSound').onclick = () => {
+      state.soundEnabled = !state.soundEnabled;
+      playDeckClick(false);
+      renderTab();
+    };
+    document.getElementById('demoActionBtn').onclick = () => {
+      playDeckClick(true);
+      if (hasDemo) {
+        state.entries = state.entries.filter(e => !e.isDemoSeed);
+      } else {
+        state.entries = [...state.entries, ...makeSeedEntries()];
+      }
+      persistEntries();
+      renderTab();
+    };
+  }
+
+  function downloadText(content, filename, mime) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = filename;
+    a.click();
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderTab() {
+    const body = document.getElementById('tabBody');
+    if (state.tab === 'record') renderRecordTab(body);
+    else if (state.tab === 'archive') renderArchiveTab(body);
+    else if (state.tab === 'spectrum') renderSpectrumTab(body);
+    else if (state.tab === 'film') renderFilmTab(body);
+    else if (state.tab === 'vault') renderVaultTab(body);
+  }
+
+  function renderAll() {
+    renderHeaderAndDock();
+    renderTab();
+  }
+
+  document.getElementById('langToggle').onclick = () => {
+    playDeckClick(false);
+    state.lang = state.lang === 'en' ? 'zh' : 'en';
+    renderAll();
+  };
+
+  renderAll();
+  requestAnimationFrame(animationLoop);
+})();
+</script>
+</body>
+</html>
